@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageId>Lucida.FeatureManagement</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Microsoft.FeatureManagement on Lucida flags: [FeatureGate], IFeatureManager, IVariantFeatureManager and the feature tag helper read Lucida flags</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/lucidaanalytics/lucida-dotnet</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/lucidaanalytics/lucida-dotnet</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.FeatureManagement.AspNetCore" Version="4.8.0" />
+    <InternalsVisibleTo Include="Lucida.FeatureManagement.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Lucida.AspNetCore/Lucida.AspNetCore.csproj" />
+  </ItemGroup>
+</Project>

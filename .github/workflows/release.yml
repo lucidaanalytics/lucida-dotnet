@@ -19,7 +19,7 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
-      - run: dotnet pack src/Lucida -c Release -o nupkgs && dotnet pack src/Lucida.AspNetCore -c Release -o nupkgs && dotnet pack src/Lucida.OpenFeature -c Release -o nupkgs
+      - run: dotnet pack src/Lucida -c Release -o nupkgs && dotnet pack src/Lucida.AspNetCore -c Release -o nupkgs && dotnet pack src/Lucida.OpenFeature -c Release -o nupkgs && dotnet pack src/Lucida.FeatureManagement -c Release -o nupkgs
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: nupkgs/*.nupkg

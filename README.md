@@ -82,6 +82,34 @@ app.UseLucida();                                      // after authentication
 
 Any `LucidaOptions` property binds from the section; code-only options (handler, `BeforeSend`, `OnError`) use `AddLucida(apiKey, options, trustProxy)`. The middleware sets distinct id (the authenticated `NameIdentifier`/`sub` claim, else the tracing header), session id, `$current_url`, `$request_method`, `$request_path`, `$user_agent` and `$ip` (first `X-Forwarded-For` entry only with `TrustProxy`). A hosted service flushes the queue when the host stops.
 
+## Microsoft.FeatureManagement (`Lucida.FeatureManagement`)
+
+```csharp
+builder.Services.AddLucida(builder.Configuration);
+builder.Services.AddLucidaFeatureManagement();        // instead of AddFeatureManagement()
+app.UseAuthentication();
+app.UseLucida();
+```
+
+```csharp
+[FeatureGate("new-checkout")]                        // 404 unless the Lucida flag is on for this user
+public IActionResult Checkout() => View();
+
+var variant = await variants.GetVariantAsync("theme"); // IVariantFeatureManager: the flag's variant key...
+var accent = variant?.Configuration["Accent"];         // ...and its payload as configuration
+```
+
+```cshtml
+@addTagHelper *, Microsoft.FeatureManagement.AspNetCore
+<feature name="new-checkout">New checkout</feature>
+```
+
+Every loaded flag is a feature (definition provider), enabled through the `Lucida` filter, with the flag's variants. The user is the
+request's distinct id (the signed-in claim, else the browser header, as in the middleware). For groups and person properties, call
+`LucidaFlagContext.Set(httpContext, new FlagContext { Groups = ..., PersonProperties = ... })` in a middleware, or register your own
+`ILucidaFlagContextProvider` before `AddLucidaFeatureManagement()`. Microsoft's targeting filter sees the same user and groups
+(`type:key`) through the registered `ITargetingContextAccessor`. A boolean flag's variant is named `"true"`; an off flag has no variant.
+
 Tests: `make sdk-dotnet`.
 
 ---

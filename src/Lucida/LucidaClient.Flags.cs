@@ -10,6 +10,9 @@ public sealed partial class LucidaClient
     /// <summary>Fetches definitions once (needs <see cref="LucidaOptions.SecretKey"/>; ETag aware: 304 counts as success); keeps the previous ones on any failure.</summary>
     public Task<bool> ReloadFlagsAsync() => _sync.ReloadAsync();
 
+    /// <summary>The loaded flag definitions (raw <c>/v1/flags/definitions</c> entries); empty until the first load.</summary>
+    public IReadOnlyList<JsonElement> FlagDefinitions => _sync.Definitions;
+
     /// <summary>Evaluates one flag locally; null when the key is unknown. <see cref="Evaluator.RequiresServer"/> means cohorts or other server-only data are involved.</summary>
     public FlagResult? Evaluate(string flagKey, FlagContext context) => EvaluateAllLocal(context).GetValueOrDefault(flagKey);
 
