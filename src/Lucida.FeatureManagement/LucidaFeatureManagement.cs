@@ -114,6 +114,6 @@ public static class LucidaFeatureManagementExtensions
         services.TryAddSingleton<IFeatureDefinitionProvider, LucidaFeatureDefinitionProvider>();
         services.TryAddSingleton<IVariantFeatureManager, LucidaVariantFeatureManager>();
         services.TryAddSingleton<ITargetingContextAccessor, LucidaTargetingContextAccessor>();
-        return services.AddFeatureManagement().AddFeatureFilter<LucidaFeatureFilter>();
+        return services.AddFeatureManagement().AddFeatureFilter<LucidaFeatureFilter>().AddFeatureFilter<LucidaContextualFeatureFilter>();
     }
 }

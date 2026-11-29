@@ -66,15 +66,22 @@ public sealed class LucidaTargetingContextAccessor(ILucidaFlagContextProvider co
 
 /// <summary>The <c>Lucida</c> feature filter: a feature is on when the Lucida flag of the same name is on for the current user.</summary>
 [FilterAlias(Alias)]
-public sealed class LucidaFeatureFilter(LucidaClient client, ILucidaFlagContextProvider contexts) : IContextualFeatureFilter<TargetingContext>
+public sealed class LucidaFeatureFilter(LucidaClient client, ILucidaFlagContextProvider contexts) : IFeatureFilter
 {
     public const string Alias = "Lucida";
 
-    // Microsoft.FeatureManagement allows one filter interface per filter; with no app context it
-    // asks the registered ITargetingContextAccessor (LucidaTargetingContextAccessor), so both paths land here.
-    public async Task<bool> EvaluateAsync(FeatureFilterEvaluationContext context, TargetingContext appContext)
+    public async Task<bool> EvaluateAsync(FeatureFilterEvaluationContext context)
     {
-        var c = appContext is null ? await contexts.GetFlagContextAsync().ConfigureAwait(false) : LucidaFlagContext.FromTargeting(appContext);
+        var c = await contexts.GetFlagContextAsync().ConfigureAwait(false);
         return LucidaFlagContext.IsOn(await client.GetFlagResultAsync(context.FeatureName, c).ConfigureAwait(false));
     }
+}
+
+/// <summary>The same <c>Lucida</c> filter for calls that pass a <see cref="TargetingContext"/>. Microsoft.FeatureManagement allows one
+/// filter interface per class, so the contextual form is its own class under the same alias (like Microsoft.Targeting).</summary>
+[FilterAlias(LucidaFeatureFilter.Alias)]
+public sealed class LucidaContextualFeatureFilter(LucidaClient client) : IContextualFeatureFilter<TargetingContext>
+{
+    public async Task<bool> EvaluateAsync(FeatureFilterEvaluationContext context, TargetingContext appContext) =>
+        LucidaFlagContext.IsOn(await client.GetFlagResultAsync(context.FeatureName, LucidaFlagContext.FromTargeting(appContext)).ConfigureAwait(false));
 }
