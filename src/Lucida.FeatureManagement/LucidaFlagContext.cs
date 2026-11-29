@@ -66,16 +66,15 @@ public sealed class LucidaTargetingContextAccessor(ILucidaFlagContextProvider co
 
 /// <summary>The <c>Lucida</c> feature filter: a feature is on when the Lucida flag of the same name is on for the current user.</summary>
 [FilterAlias(Alias)]
-public sealed class LucidaFeatureFilter(LucidaClient client, ILucidaFlagContextProvider contexts) : IFeatureFilter, IContextualFeatureFilter<TargetingContext>
+public sealed class LucidaFeatureFilter(LucidaClient client, ILucidaFlagContextProvider contexts) : IContextualFeatureFilter<TargetingContext>
 {
     public const string Alias = "Lucida";
 
-    public async Task<bool> EvaluateAsync(FeatureFilterEvaluationContext context)
+    // Microsoft.FeatureManagement allows one filter interface per filter; with no app context it
+    // asks the registered ITargetingContextAccessor (LucidaTargetingContextAccessor), so both paths land here.
+    public async Task<bool> EvaluateAsync(FeatureFilterEvaluationContext context, TargetingContext appContext)
     {
-        var c = await contexts.GetFlagContextAsync().ConfigureAwait(false);
+        var c = appContext is null ? await contexts.GetFlagContextAsync().ConfigureAwait(false) : LucidaFlagContext.FromTargeting(appContext);
         return LucidaFlagContext.IsOn(await client.GetFlagResultAsync(context.FeatureName, c).ConfigureAwait(false));
     }
-
-    public async Task<bool> EvaluateAsync(FeatureFilterEvaluationContext context, TargetingContext appContext) =>
-        LucidaFlagContext.IsOn(await client.GetFlagResultAsync(context.FeatureName, LucidaFlagContext.FromTargeting(appContext)).ConfigureAwait(false));
 }
